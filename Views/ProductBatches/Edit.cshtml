@@ -13,13 +13,13 @@
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
             <div class="form-group">
-                <label asp-for="ProductId" class="control-label"></label>
+                <label asp-for="Product" class="control-label">Product </label>
                 <select asp-for="ProductId" class="form-control" asp-items="ViewBag.ProductId"></select>
                 <span asp-validation-for="ProductId" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="PurchaseId" class="control-label"></label>
-                <select asp-for="PurchaseId" class="form-control" asp-items="ViewBag.PurchaseId"></select>
+                <select asp-for="PurchaseId" class="form-control" asp-items="ViewBag.Purchase.PurchaseReference"></select>
                 <span asp-validation-for="PurchaseId" class="text-danger"></span>
             </div>
             <div class="form-group">

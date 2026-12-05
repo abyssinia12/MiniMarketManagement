@@ -15,6 +15,14 @@
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.BatchNumber)
         </dd>
+
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.QuantityReceived)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.QuantityReceived)
+        </dd>
+
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.ManufacturedDate)
         </dt>
@@ -43,13 +51,13 @@
             @Html.DisplayNameFor(model => model.Product)
         </dt>
         <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Product.Id)
+            @Html.DisplayFor(model => model.Product.Name)
         </dd>
         <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Purchase)
+            @Html.DisplayNameFor(model => model.Purchase.PurchaseReference)
         </dt>
         <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Purchase.Id)
+            @Html.DisplayFor(model => model.Purchase.PurchaseReference)
         </dd>
     </dl>
 </div>
