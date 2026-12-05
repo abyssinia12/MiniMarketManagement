@@ -12,7 +12,15 @@
 <table class="table">
     <thead>
         <tr>
-            <th>
+            <th>Product</th>
+            <th>Purchase Reference</th>
+            <th>Batch Number</th>
+            <th>Quantity Received</th>
+            <th>Storage Location</th>
+            <th>Stock Quantity</th>
+            <th>Updated Date</th>
+            <th>Actions</th>
+            @* <th>
                 @Html.DisplayNameFor(model => model.Quantity)
             </th>
             <th>
@@ -30,13 +38,40 @@
             <th>
                 @Html.DisplayNameFor(model => model.Location)
             </th>
-            <th></th>
+            <th></th> *@
         </tr>
     </thead>
     <tbody>
 @foreach (var item in Model) {
         <tr>
-            <td>
+                <td>
+                    @item.Batch.Product.Name
+                </td>
+
+                <td>
+                    @item.Batch.Purchase.PurchaseReference
+                </td>
+
+                <td>
+                    @item.Batch.BatchNumber
+                </td>
+
+                <td>
+                    @item.Batch.QuantityReceived
+                </td>
+
+                <td>
+                    @item.Location.Name
+                </td>
+
+                <td>
+                    @item.Quantity
+                </td>
+
+                <td>
+                    @item.Updatedat.ToString("yyyy-MM-dd")
+                </td>
+            @* <td>
                 @Html.DisplayFor(modelItem => item.Quantity)
             </td>
             <td>
@@ -53,7 +88,7 @@
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.Location.Id)
-            </td>
+            </td> *@
             <td>
                 @Html.ActionLink("Edit", "Edit", new { /* id=item.PrimaryKey */ }) |
                 @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
