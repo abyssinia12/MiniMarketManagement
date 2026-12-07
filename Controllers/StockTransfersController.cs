@@ -1,11 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
+﻿
+using System;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using MiniMarket.Models;
+using MiniMarket.ViewModels;
 
 namespace MiniMarket.Controllers
 {
@@ -18,158 +20,413 @@ namespace MiniMarket.Controllers
             _context = context;
         }
 
-        // GET: StockTransfers
+        // =========================================
+        // INDEX
+        // =========================================
+
         public async Task<IActionResult> Index()
         {
-            var dBContext = _context.StockTransfers.Include(s => s.FromLocation).Include(s => s.ToLocation).Include(s => s.User);
-            return View(await dBContext.ToListAsync());
+            var transfers = await _context.StockTransfers
+                .Include(t => t.FromLocation)
+                .Include(t => t.ToLocation)
+                .Include(t => t.User)
+                .Include(t => t.StockTransferItems)
+                    .ThenInclude(i => i.Batch)
+                        .ThenInclude(b => b.Product)
+                .Where(t => t.IsDelete != true)
+                .OrderByDescending(t => t.Date)
+                .ToListAsync();
+
+            return View(transfers);
         }
 
-        // GET: StockTransfers/Details/5
+        // =========================================
+        // DETAILS
+        // =========================================
+
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
-            var stockTransfer = await _context.StockTransfers
-                .Include(s => s.FromLocation)
-                .Include(s => s.ToLocation)
-                .Include(s => s.User)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (stockTransfer == null)
-            {
+            var transfer = await _context.StockTransfers
+                .Include(t => t.FromLocation)
+                .Include(t => t.ToLocation)
+                .Include(t => t.User)
+                .Include(t => t.StockTransferItems)
+                    .ThenInclude(i => i.Batch)
+                        .ThenInclude(b => b.Product)
+                .FirstOrDefaultAsync(t =>
+                    t.Id == id && t.IsDelete != true);
+
+            if (transfer == null)
                 return NotFound();
-            }
 
-            return View(stockTransfer);
+            return View(transfer);
         }
 
-        // GET: StockTransfers/Create
-        public IActionResult Create()
+        // =========================================
+        // CREATE GET
+        // =========================================
+
+        public async Task<IActionResult> Create()
         {
-            ViewData["FromLocationId"] = new SelectList(_context.StorageLocations, "Id", "Name");
-            ViewData["ToLocationId"] = new SelectList(_context.StorageLocations, "Id", "Name");
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Username");
-            return View();
+            var model = new StockTransferViewModel();
+
+            await LoadDropdowns(model);
+
+            return View(model);
         }
 
-        // POST: StockTransfers/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // =========================================
+        // CREATE POST
+        // =========================================
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,FromLocationId,ToLocationId,UserId,Date,IsActive,IsDelete")] StockTransfer stockTransfer)
+        public async Task<IActionResult> Create(
+            StockTransferViewModel model)
         {
-            if (ModelState.IsValid)
+            if (model.Items == null || !model.Items.Any())
             {
-                _context.Add(stockTransfer);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["FromLocationId"] = new SelectList(_context.StorageLocations, "Id", "Name", stockTransfer.FromLocationId);
-            ViewData["ToLocationId"] = new SelectList(_context.StorageLocations, "Id", "Name", stockTransfer.ToLocationId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Username", stockTransfer.UserId);
-            return View(stockTransfer);
-        }
-
-        // GET: StockTransfers/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
+                ModelState.AddModelError(
+                    "Items",
+                    "Please add at least one product.");
             }
 
-            var stockTransfer = await _context.StockTransfers.FindAsync(id);
-            if (stockTransfer == null)
+            // Validate source and destination
+            if (model.FromLocationId.HasValue &&
+                model.ToLocationId.HasValue &&
+                model.FromLocationId == model.ToLocationId)
             {
-                return NotFound();
-            }
-            ViewData["FromLocationId"] = new SelectList(_context.StorageLocations, "Id", "Name", stockTransfer.FromLocationId);
-            ViewData["ToLocationId"] = new SelectList(_context.StorageLocations, "Id", "Name", stockTransfer.ToLocationId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Username", stockTransfer.UserId);
-            return View(stockTransfer);
-        }
-
-        // POST: StockTransfers/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,FromLocationId,ToLocationId,UserId,Date,IsActive,IsDelete")] StockTransfer stockTransfer)
-        {
-            if (id != stockTransfer.Id)
-            {
-                return NotFound();
+                ModelState.AddModelError(
+                    "ToLocationId",
+                    "Source and destination locations cannot be the same.");
             }
 
-            if (ModelState.IsValid)
+            // Prevent duplicate batch entries
+            if (model.Items != null)
             {
-                try
+                var duplicateBatch = model.Items
+                    .Where(i => i.BatchId.HasValue)
+                    .GroupBy(i => i.BatchId)
+                    .Any(g => g.Count() > 1);
+
+                if (duplicateBatch)
                 {
-                    _context.Update(stockTransfer);
-                    await _context.SaveChangesAsync();
+                    ModelState.AddModelError(
+                        "Items",
+                        "The same batch cannot be added more than once. " +
+                        "Combine its quantity into one row.");
                 }
-                catch (DbUpdateConcurrencyException)
+
+                foreach (var item in model.Items)
                 {
-                    if (!StockTransferExists(stockTransfer.Id))
+                    if (item.BatchId == null)
                     {
-                        return NotFound();
+                        ModelState.AddModelError(
+                            "Items",
+                            "Please select a batch for every product.");
+                    }
+
+                    if (item.Quantity <= 0)
+                    {
+                        ModelState.AddModelError(
+                            "Items",
+                            "Every transfer quantity must be greater than zero.");
+                    }
+                }
+            }
+
+            // Validate locations
+            var fromLocation = await _context.StorageLocations
+                .FirstOrDefaultAsync(l =>
+                    l.Id == model.FromLocationId &&
+                    l.IsActive && !l.IsDelete);
+
+            var toLocation = await _context.StorageLocations
+                .FirstOrDefaultAsync(l =>
+                    l.Id == model.ToLocationId &&
+                    l.IsActive && !l.IsDelete);
+
+            if (fromLocation == null)
+            {
+                ModelState.AddModelError(
+                    "FromLocationId",
+                    "Please select a valid source location.");
+            }
+
+            if (toLocation == null)
+            {
+                ModelState.AddModelError(
+                    "ToLocationId",
+                    "Please select a valid destination location.");
+            }
+
+            // Validate user
+            var userExists = await _context.Users.AnyAsync(u =>
+                u.Id == model.UserId &&
+                u.IsActive && !u.IsDelete);
+
+            if (!userExists)
+            {
+                ModelState.AddModelError(
+                    "UserId",
+                    "Please select a valid user.");
+            }
+
+            // Validate batches
+            if (model.Items != null)
+            {
+                foreach (var item in model.Items)
+                {
+                    if (!item.BatchId.HasValue)
+                        continue;
+
+                    var batchExists = await _context.ProductBatches
+                        .AnyAsync(b =>
+                            b.Id == item.BatchId &&
+                            b.IsActive && !b.IsDelete);
+
+                    if (!batchExists)
+                    {
+                        ModelState.AddModelError(
+                            "Items",
+                            $"Batch ID {item.BatchId} is invalid.");
+                    }
+                }
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await LoadDropdowns(model);
+                return View(model);
+            }
+
+            // Start database transaction
+            await using var dbTransaction =
+                await _context.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable);
+
+            try
+            {
+                // Collect and validate source stock before changing anything
+                var stockRecords = new System.Collections.Generic
+                    .List<InventoryStock>();
+
+                foreach (var item in model.Items)
+                {
+                    var sourceStock = await _context.InventoryStocks
+                        .FirstOrDefaultAsync(s =>
+                            s.BatchId == item.BatchId &&
+                            s.LocationId == model.FromLocationId &&
+                            s.IsActive && !s.IsDelete);
+
+                    if (sourceStock == null)
+                    {
+                        ModelState.AddModelError(
+                            "Items",
+                            $"Batch ID {item.BatchId} does not exist " +
+                            "in the source location.");
+
+                        await dbTransaction.RollbackAsync();
+                        await LoadDropdowns(model);
+                        return View(model);
+                    }
+
+                    if (sourceStock.Quantity < item.Quantity)
+                    {
+                        ModelState.AddModelError(
+                            "Items",
+                            $"Insufficient stock for batch {item.BatchId}. " +
+                            $"Available: {sourceStock.Quantity}, " +
+                            $"Requested: {item.Quantity}.");
+
+                        await dbTransaction.RollbackAsync();
+                        await LoadDropdowns(model);
+                        return View(model);
+                    }
+
+                    stockRecords.Add(sourceStock);
+                }
+
+                // Create transfer header
+                var transfer = new StockTransfer
+                {
+                    FromLocationId = model.FromLocationId.Value,
+                    ToLocationId = model.ToLocationId.Value,
+                    UserId = model.UserId.Value,
+                    Date = DateTime.Now,
+                    IsActive = true,
+                    IsDelete = false
+                };
+
+                _context.StockTransfers.Add(transfer);
+
+                // Save header to generate transfer ID
+                await _context.SaveChangesAsync();
+
+                // Process every transfer item
+                for (int i = 0; i < model.Items.Count; i++)
+                {
+                    var item = model.Items[i];
+
+                    var sourceStock = stockRecords[i];
+
+                    // Deduct source stock
+                    sourceStock.Quantity -= item.Quantity;
+                    sourceStock.Updatedat = DateTime.Now;
+
+                    // Find destination stock
+                    var destinationStock =
+                        await _context.InventoryStocks
+                        .FirstOrDefaultAsync(s =>
+                            s.BatchId == item.BatchId &&
+                            s.LocationId == model.ToLocationId);
+
+                    // Add destination stock
+                    if (destinationStock != null)
+                    {
+                        destinationStock.Quantity += item.Quantity;
+                        destinationStock.IsActive = true;
+                        destinationStock.IsDelete = false;
+                        destinationStock.Updatedat = DateTime.Now;
                     }
                     else
                     {
-                        throw;
+                        destinationStock = new InventoryStock
+                        {
+                            BatchId = item.BatchId.Value,
+                            LocationId = model.ToLocationId.Value,
+                            Quantity = item.Quantity,
+                            Updatedat = DateTime.Now,
+                            IsActive = true,
+                            IsDelete = false
+                        };
+
+                        _context.InventoryStocks.Add(destinationStock);
                     }
+
+                    // Create transfer item
+                    var transferItem = new StockTransferItem
+                    {
+                        TransferId = transfer.Id,
+                        BatchId = item.BatchId.Value,
+                        Quantity = item.Quantity,
+                        IsActive = true,
+                        IsDelete = false
+                    };
+
+                    _context.StockTransferItems.Add(transferItem);
+
+                    // Register inventory transaction history
+                    var inventoryTransaction = new InventoryTransaction
+                    {
+                        BatchId = item.BatchId.Value,
+                        FromLocationId = model.FromLocationId.Value,
+                        ToLocationId = model.ToLocationId.Value,
+                        UserId = model.UserId.Value,
+
+                        TransactionType = "Transfer",
+                        QuantityOut = item.Quantity,
+                        QuantityIn = item.Quantity,
+
+                        ReferenceType = "StockTransfer",
+                        ReferenceId = transfer.Id,
+
+                        TransactionDate = DateTime.Now,
+                        IsActive = true,
+                        IsDelete = false
+                    };
+
+                    _context.InventoryTransactions.Add(
+                        inventoryTransaction);
                 }
+
+                // Save all stock changes and transaction history
+                await _context.SaveChangesAsync();
+
+                // Commit everything
+                await dbTransaction.CommitAsync();
+
+                TempData["SuccessMessage"] =
+                    "Stock transfer completed successfully.";
+
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["FromLocationId"] = new SelectList(_context.StorageLocations, "Id", "Name", stockTransfer.FromLocationId);
-            ViewData["ToLocationId"] = new SelectList(_context.StorageLocations, "Id", "Name", stockTransfer.ToLocationId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Username", stockTransfer.UserId);
-            return View(stockTransfer);
+            catch
+            {
+                await dbTransaction.RollbackAsync();
+                throw;
+            }
         }
 
-        // GET: StockTransfers/Delete/5
-        public async Task<IActionResult> Delete(int? id)
+        // =========================================
+        // AVAILABLE STOCK
+        // =========================================
+
+        [HttpGet]
+        public async Task<IActionResult> GetAvailableStock(
+            int batchId, int locationId)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            var stock = await _context.InventoryStocks
+                .Where(s =>
+                    s.BatchId == batchId &&
+                    s.LocationId == locationId &&
+                    s.IsActive && !s.IsDelete)
+                .Select(s => (decimal?)s.Quantity)
+                .FirstOrDefaultAsync();
 
-            var stockTransfer = await _context.StockTransfers
-                .Include(s => s.FromLocation)
-                .Include(s => s.ToLocation)
-                .Include(s => s.User)
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (stockTransfer == null)
+            return Json(new
             {
-                return NotFound();
-            }
-
-            return View(stockTransfer);
+                available = stock ?? 0
+            });
         }
 
-        // POST: StockTransfers/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var stockTransfer = await _context.StockTransfers.FindAsync(id);
-            if (stockTransfer != null)
-            {
-                _context.StockTransfers.Remove(stockTransfer);
-            }
+        // =========================================
+        // LOAD DROPDOWNS
+        // =========================================
 
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-
-        private bool StockTransferExists(int id)
+        private async Task LoadDropdowns(
+            StockTransferViewModel model)
         {
-            return _context.StockTransfers.Any(e => e.Id == id);
+            var locations = await _context.StorageLocations
+                .Where(l => l.IsActive && !l.IsDelete)
+                .ToListAsync();
+
+            var users = await _context.Users
+                .Where(u => u.IsActive && !u.IsDelete)
+                .ToListAsync();
+
+            var batches = await _context.ProductBatches
+                .Include(b => b.Product)
+                .Where(b => b.IsActive && !b.IsDelete)
+                .ToListAsync();
+
+            ViewData["FromLocationId"] = new SelectList(
+                locations,
+                "Id",
+                "Name",
+                model.FromLocationId);
+
+            ViewData["ToLocationId"] = new SelectList(
+                locations,
+                "Id",
+                "Name",
+                model.ToLocationId);
+
+            ViewData["UserId"] = new SelectList(
+                users,
+                "Id",
+                "Username",
+                model.UserId);
+
+            ViewData["BatchId"] = batches.Select(b =>
+                new SelectListItem
+                {
+                    Value = b.Id.ToString(),
+                    Text = $"{b.Product.Name} - {b.BatchNumber}"
+                }).ToList();
         }
     }
 }

@@ -18,9 +18,14 @@
                 <span asp-validation-for="BatchId" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="LocationId" class="control-label"></label>
-                <select asp-for="LocationId" class="form-control" asp-items="ViewBag.LocationId"></select>
-                <span asp-validation-for="LocationId" class="text-danger"></span>
+                <label asp-for="FromLocation.Name" class="control-label"></label>
+                <select asp-for="FromLocation.Name" class="form-control" asp-items="ViewBag.FromLocation.Name"></select>
+                <span asp-validation-for="FromLocation.Name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ToLocation.Name" class="control-label"></label>
+                <select asp-for="ToLocation.Name" class="form-control" asp-items="ViewBag.ToLocation.Name"></select>
+                <span asp-validation-for="ToLocation.Name" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="UserId" class="control-label"></label>

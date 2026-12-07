@@ -1,4 +1,4 @@
-﻿@model IEnumerable<MiniMarket.Models.StockTransfer>
+﻿@* @model IEnumerable<MiniMarket.Models.StockTransfer>
 
 @{
     ViewData["Title"] = "Index";
@@ -63,3 +63,94 @@
 }
     </tbody>
 </table>
+ *@
+
+
+
+
+@model IEnumerable<MiniMarket.Models.StockTransfer>
+
+@{
+    ViewData["Title"] = "Stock Transfers";
+}
+
+@* <h3>Stock Transfer History</h3> *@
+
+<a asp-action="Create">
+    + New Stock Transfer
+</a>
+
+<hr />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div>
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<table>
+    <thead>
+        <tr>
+            <th>Transfer ID</th>
+            <th>From Location</th>
+            <th>To Location</th>
+            <th>Total Products</th>
+            <th>Total Quantity</th>
+            <th>User</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    #@item.Id
+                </td>
+
+                <td>
+                    @item.FromLocation?.Name
+                </td>
+
+                <td>
+                    @item.ToLocation?.Name
+                </td>
+
+                <td>
+                    @item.StockTransferItems.Count
+                </td>
+
+                <td>
+                    @item.StockTransferItems.Sum(i => i.Quantity)
+                </td>
+
+                <td>
+                    @item.User?.Username
+                </td>
+
+                <td>
+                    @item.Date?.ToString("yyyy-MM-dd HH:mm")
+                </td>
+
+                <td>
+                    <a asp-action="Details"
+                       asp-route-id="@item.Id">
+                        Details
+                    </a>
+                </td>
+            </tr>
+        }
+
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div>
+        No stock transfers have been registered yet.
+    </div>
+}
