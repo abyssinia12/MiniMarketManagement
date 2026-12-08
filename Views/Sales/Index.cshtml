@@ -11,9 +11,9 @@
 <table class="table">
     <thead>
         <tr>
-            <th>
+            @* <th>
                 @Html.DisplayNameFor(model => model.SaleId)
-            </th>
+            </th> *@
             <th>
                 @Html.DisplayNameFor(model => model.Quantity)
             </th>
@@ -56,9 +56,9 @@
     <tbody>
 @foreach (var item in Model) {
         <tr>
-            <td>
+           @*  <td>
                 @Html.DisplayFor(modelItem => item.SaleId)
-            </td>
+            </td> *@
             <td>
                 @Html.DisplayFor(modelItem => item.Quantity)
             </td>

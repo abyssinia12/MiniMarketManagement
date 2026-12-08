@@ -62,6 +62,9 @@ namespace MiniMarket.Controllers
         {
             if (ModelState.IsValid)
             {
+                // Generate unique SaleId
+                sale.SaleId = "SALE-" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+
                 _context.Add(sale);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
