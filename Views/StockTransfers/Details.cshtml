@@ -1,186 +1,95 @@
-﻿@* @model MiniMarket.Models.StockTransfer
-
-@{
-    ViewData["Title"] = "Details";
-}
-
-
-
-<div>
-    <h4>StockTransfer</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Date)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Date)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsActive)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsActive)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsDelete)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsDelete)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FromLocation)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FromLocation.Id)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ToLocation)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ToLocation.Id)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.User)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.User.Id)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
- *@
-
-
-
 @model MiniMarket.Models.StockTransfer
 
 @{
     ViewData["Title"] = "Stock Transfer Details";
+    var activeItems = Model.StockTransferItems.Where(i => i.IsDelete != true).ToList();
 }
 
-<h3>Stock Transfer Details #@Model.Id</h3>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Stock Transfer Details #@Model.Id</h3>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Transfers</a>
+    </div>
 
-<a asp-action="Index">
-    Back to Transfers
-</a>
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light fw-semibold">
+            Transfer Information
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="text-muted small">Transfer ID</div>
+                    <div class="fw-semibold">#@Model.Id</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">Transfer Date</div>
+                    <div class="fw-semibold">@Model.Date?.ToString("yyyy-MM-dd HH:mm")</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">Status</div>
+                    <div>
+                        @if (Model.IsActive == true)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">From Location</div>
+                    <div class="fw-semibold">@Model.FromLocation?.Name</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">To Location</div>
+                    <div class="fw-semibold">@Model.ToLocation?.Name</div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted small">Transferred By</div>
+                    <div class="fw-semibold">@Model.User?.Username</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<hr />
-
-<h4>Transfer Information</h4>
-
-<div>
-
-    <p>
-        <strong>Transfer ID:</strong>
-        #@Model.Id
-    </p>
-
-    <p>
-        <strong>Transfer Date:</strong>
-        @Model.Date?.ToString("yyyy-MM-dd HH:mm")
-    </p>
-
-    <p>
-        <strong>From Location:</strong>
-        @Model.FromLocation?.Name
-    </p>
-
-    <p>
-        <strong>To Location:</strong>
-        @Model.ToLocation?.Name
-    </p>
-
-    <p>
-        <strong>Transferred By:</strong>
-        @Model.User?.Username
-    </p>
-
-    <p>
-        <strong>Status:</strong>
-
-        @if (Model.IsActive == true)
-        {
-            <span>Active</span>
-        }
-        else
-        {
-            <span>Inactive</span>
-        }
-
-    </p>
-
+    <div class="card shadow-sm">
+        <div class="card-header bg-light fw-semibold">
+            Transferred Products
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 70px;">No.</th>
+                        <th>Product</th>
+                        <th>Batch Number</th>
+                        <th class="text-end" style="width: 180px;">Quantity Transferred</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int count = 1;
+                    }
+                    @foreach (var item in activeItems)
+                    {
+                        <tr>
+                            <td>@count</td>
+                            <td>@item.Batch?.Product?.Name</td>
+                            <td>@item.Batch?.BatchNumber</td>
+                            <td class="text-end">@item.Quantity.ToString("0.00")</td>
+                        </tr>
+                        count++;
+                    }
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th colspan="3" class="text-end">Total Quantity:</th>
+                        <th class="text-end">@activeItems.Sum(i => i.Quantity).ToString("0.00")</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
 </div>
-
-<hr />
-
-<h4>Transferred Products</h4>
-
-<table>
-    <thead>
-        <tr>
-            <th>No.</th>
-            <th>Product</th>
-            <th>Batch Number</th>
-            <th>Quantity Transferred</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        @{
-            int count = 1;
-        }
-
-        @foreach (var item in Model.StockTransferItems
-                .Where(i => i.IsDelete != true))
-        {
-            <tr>
-
-                <td>
-                    @count
-                </td>
-
-                <td>
-                    @item.Batch?.Product?.Name
-                </td>
-
-                <td>
-                    @item.Batch?.BatchNumber
-                </td>
-
-                <td>
-                    @item.Quantity
-                </td>
-
-            </tr>
-
-            count++;
-        }
-
-    </tbody>
-
-    <tfoot>
-        <tr>
-            <th colspan="3">
-                Total Quantity:
-            </th>
-
-            <th>
-                @Model.StockTransferItems
-                .Where(i => i.IsDelete != true)
-                .Sum(i => i.Quantity)
-            </th>
-        </tr>
-    </tfoot>
-
-</table>
-
-<hr />
-
-<a asp-action="Index">
-    Back
-</a>

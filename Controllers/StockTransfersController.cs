@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Data;
 using System.Linq;
@@ -199,6 +199,14 @@ namespace MiniMarket.Controllers
 
             if (!ModelState.IsValid)
             {
+                if (model.Items == null || !model.Items.Any())
+                {
+                    model.Items = new System.Collections.Generic.List<StockTransferItemViewModel>
+                    {
+                        new StockTransferItemViewModel()
+                    };
+                }
+
                 await LoadDropdowns(model);
                 return View(model);
             }

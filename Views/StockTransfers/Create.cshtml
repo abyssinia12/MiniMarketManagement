@@ -1,366 +1,265 @@
-﻿@* @model MiniMarket.Models.StockTransfer
-
-@{
-    ViewData["Title"] = "Create";
-}
-
-
-
-<h4>StockTransfer</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="FromLocationId" class="control-label"></label>
-                <select asp-for="FromLocationId" class ="form-control" asp-items="ViewBag.FromLocationId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="ToLocationId" class="control-label"></label>
-                <select asp-for="ToLocationId" class ="form-control" asp-items="ViewBag.ToLocationId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="UserId" class="control-label"></label>
-                <select asp-for="UserId" class ="form-control" asp-items="ViewBag.UserId"></select>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
- *@
-
-
-
 @model MiniMarket.ViewModels.StockTransferViewModel
-@model MiniMarket.ViewModels.StockTransferItemViewModel
 
 @{
     ViewData["Title"] = "Create Stock Transfer";
 }
 
-<h3>Create Stock Transfer</h3>
-<hr />
-
-<form asp-action="Create" method="post">
-
-    @Html.AntiForgeryToken()
-
-    <div asp-validation-summary="ModelOnly"></div>
-
-    <h4>Transfer Information</h4>
-
-    <div>
-        <label>From Location</label>
-        <select asp-for="FromLocationId"
-                asp-items="ViewBag.FromLocationId"
-                id="FromLocationId">
-            <option value="">Select Source Location</option>
-        </select>
-        <span asp-validation-for="FromLocationId"></span>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Create Stock Transfer</h3>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Transfers</a>
     </div>
 
-    <div>
-        <label>To Location</label>
-        <select asp-for="ToLocationId"
-                asp-items="ViewBag.ToLocationId">
-            <option value="">Select Destination Location</option>
-        </select>
-        <span asp-validation-for="ToLocationId"></span>
-    </div>
+    <form asp-action="Create" method="post" class="card shadow-sm">
+        @Html.AntiForgeryToken()
 
-    <div>
-        <label>User</label>
-        <select asp-for="UserId"
-                asp-items="ViewBag.UserId">
-            <option value="">Select User</option>
-        </select>
-        <span asp-validation-for="UserId"></span>
-    </div>
-
-    <div>
-        <label>Transfer Date</label>
-        <input type="text"
-               value="@DateTime.Now.ToString("yyyy-MM-dd HH:mm")"
-               readonly />
-    </div>
-
-    <hr />
-
-    <h4>Transfer Products</h4>
-
-    <button type="button" id="addProduct">
-        Add Product
-    </button>
-
-    <table id="productsTable">
-        <thead>
-            <tr>
-                <th>Product / Batch</th>
-                <th>Available Stock</th>
-                <th>Transfer Quantity</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-
-        <tbody id="productRows">
-
-            @for (int i = 0; i < Model.Items.Count; i++)
+        <div class="card-body">
+            @if (!ViewData.ModelState.IsValid)
             {
-                <tr class="product-row">
-                    <td>
-                        <select name="Items[@i].BatchId"
-                                class="batch-select"
-                                required>
-
-                            <option value="">Select Product Batch</option>
-
-                            @foreach (var batch in
-                                                    (IEnumerable<SelectListItem>)ViewBag.BatchId)
-                            {
-                                <option value="@batch.Value"
-                                        selected="@(Model.Items[i].BatchId?.ToString() == batch.Value)">
-                                    @batch.Text
-                                </option>
-                            }
-
-                        </select>
-                    </td>
-
-                    <td>
-                        <span class="available-stock">-</span>
-                    </td>
-
-                    <td>
-                        <input type="number"
-                               name="Items[@i].Quantity"
-                               class="quantity-input"
-                               min="0.01"
-                               step="0.01"
-                               required
-                               value="@(Model.Items[i].Quantity > 0 ? Model.Items[i].Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" />
-                    </td>
-
-                    <td>
-                        <button type="button" class="remove-row">
-                            Remove
-                        </button>
-                    </td>
-                </tr>
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            }
+            else
+            {
+                <div asp-validation-summary="All" class="text-danger"></div>
             }
 
-        </tbody>
-    </table>
+            <h5 class="border-bottom pb-2 mb-3">Transfer Information</h5>
 
-    <div id="stockMessage"></div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <label asp-for="FromLocationId" class="form-label fw-semibold">From Location</label>
+                    <select asp-for="FromLocationId"
+                            asp-items="ViewBag.FromLocationId"
+                            id="FromLocationId"
+                            class="form-select">
+                        <option value="">Select Source Location</option>
+                    </select>
+                    <span asp-validation-for="FromLocationId" class="text-danger small"></span>
+                </div>
 
-    <hr />
+                <div class="col-md-3">
+                    <label asp-for="ToLocationId" class="form-label fw-semibold">To Location</label>
+                    <select asp-for="ToLocationId"
+                            asp-items="ViewBag.ToLocationId"
+                            class="form-select">
+                        <option value="">Select Destination Location</option>
+                    </select>
+                    <span asp-validation-for="ToLocationId" class="text-danger small"></span>
+                </div>
 
-    <h4>Transfer Summary</h4>
+                <div class="col-md-3">
+                    <label asp-for="UserId" class="form-label fw-semibold">User</label>
+                    <select asp-for="UserId"
+                            asp-items="ViewBag.UserId"
+                            class="form-select">
+                        <option value="">Select User</option>
+                    </select>
+                    <span asp-validation-for="UserId" class="text-danger small"></span>
+                </div>
 
-    <p>
-        <strong>Total Products:</strong>
-        <span id="totalProducts">1</span>
-    </p>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Transfer Date</label>
+                    <input type="text"
+                           class="form-control bg-light"
+                           value="@DateTime.Now.ToString("yyyy-MM-dd HH:mm")"
+                           readonly />
+                </div>
+            </div>
 
-    <p>
-        <strong>Total Quantity:</strong>
-        <span id="totalQuantity">0.00</span>
-    </p>
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                <h5 class="mb-0">Transfer Products</h5>
+                <button type="button" id="addProduct" class="btn btn-outline-primary btn-sm">
+                    + Add Product
+                </button>
+            </div>
 
-    <hr />
+            <div class="table-responsive">
+                <table id="productsTable" class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product / Batch</th>
+                            <th style="width: 180px;">Available Stock</th>
+                            <th style="width: 200px;">Transfer Quantity</th>
+                            <th style="width: 110px;">Action</th>
+                        </tr>
+                    </thead>
 
-    <button type="submit">
-        Save Stock Transfer
-    </button>
+                    <tbody id="productRows">
+                        @for (int i = 0; i < Model.Items.Count; i++)
+                        {
+                            <tr class="product-row">
+                                <td>
+                                    <select name="Items[@i].BatchId"
+                                            class="form-select batch-select"
+                                            required>
+                                        <option value="">Select Product Batch</option>
+                                        @foreach (var batch in (IEnumerable<SelectListItem>)ViewBag.BatchId)
+                                        {
+                                            <option value="@batch.Value"
+                                                    selected="@(Model.Items[i].BatchId?.ToString() == batch.Value)">
+                                                @batch.Text
+                                            </option>
+                                        }
+                                    </select>
+                                </td>
 
-    <a asp-action="Index">Cancel</a>
+                                <td>
+                                    <span class="available-stock badge bg-secondary">-</span>
+                                </td>
 
-</form>
+                                <td>
+                                    <input type="number"
+                                           name="Items[@i].Quantity"
+                                           class="form-control quantity-input"
+                                           min="0.01"
+                                           step="0.01"
+                                           required
+                                           value="@(Model.Items[i].Quantity > 0 ? Model.Items[i].Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" />
+                                </td>
+
+                                <td>
+                                    <button type="button" class="btn btn-outline-danger btn-sm remove-row">
+                                        Remove
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="stockMessage" class="text-danger small mb-3"></div>
+
+            <div class="bg-light rounded p-3 d-flex flex-wrap gap-4 align-items-center justify-content-between">
+                <div>
+                    <span class="me-4">
+                        <strong>Total Products:</strong>
+                        <span id="totalProducts">1</span>
+                    </span>
+                    <span>
+                        <strong>Total Quantity:</strong>
+                        <span id="totalQuantity">0.00</span>
+                    </span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a asp-action="Index" class="btn btn-light border">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        Save Stock Transfer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
 
 @section Scripts {
-
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 
     <script>
-
-        const rowsContainer =
-            document.getElementById("productRows");
-
-        const addProductButton =
-            document.getElementById("addProduct");
-
-        const fromLocation =
-            document.getElementById("FromLocationId");
-
-        const totalProducts =
-            document.getElementById("totalProducts");
-
-        const totalQuantity =
-            document.getElementById("totalQuantity");
-
-        const stockMessage =
-            document.getElementById("stockMessage");
-
-        const availableStockUrl =
-            '@Url.Action("GetAvailableStock", "StockTransfers")';
-
-
-        // ADD PRODUCT ROW
+        const rowsContainer = document.getElementById("productRows");
+        const addProductButton = document.getElementById("addProduct");
+        const fromLocation = document.getElementById("FromLocationId");
+        const totalProducts = document.getElementById("totalProducts");
+        const totalQuantity = document.getElementById("totalQuantity");
+        const stockMessage = document.getElementById("stockMessage");
+        const availableStockUrl = '@Url.Action("GetAvailableStock", "StockTransfers")';
 
         addProductButton.addEventListener("click", function () {
+            const index = rowsContainer.querySelectorAll(".product-row").length;
+            const firstSelect = rowsContainer.querySelector(".batch-select");
 
-            const index =
-                rowsContainer.querySelectorAll(".product-row").length;
-
-            const firstSelect =
-                rowsContainer.querySelector(".batch-select");
-
-            const newRow =
-                document.createElement("tr");
-
+            const newRow = document.createElement("tr");
             newRow.classList.add("product-row");
 
             newRow.innerHTML = `
                 <td>
                     <select name="Items[${index}].BatchId"
-                            class="batch-select"
+                            class="form-select batch-select"
                             required>
                         ${firstSelect.innerHTML}
                     </select>
                 </td>
-
                 <td>
-                    <span class="available-stock">-</span>
+                    <span class="available-stock badge bg-secondary">-</span>
                 </td>
-
                 <td>
                     <input type="number"
                            name="Items[${index}].Quantity"
-                           class="quantity-input"
+                           class="form-control quantity-input"
                            min="0.01"
                            step="0.01"
                            required />
                 </td>
-
                 <td>
-                    <button type="button" class="remove-row">
+                    <button type="button" class="btn btn-outline-danger btn-sm remove-row">
                         Remove
                     </button>
                 </td>
             `;
 
             rowsContainer.appendChild(newRow);
-            newRow.querySelector(".batch-select").selectedIndex = 0;
+            const newSelect = newRow.querySelector(".batch-select");
+            Array.from(newSelect.options).forEach(opt => opt.removeAttribute("selected"));
+            newSelect.value = "";
 
             updateIndexes();
             updateSummary();
-
         });
 
-
-        // REMOVE PRODUCT ROW
-
         rowsContainer.addEventListener("click", function (e) {
-
             if (e.target.classList.contains("remove-row")) {
-
-                const rows =
-                    rowsContainer.querySelectorAll(".product-row");
-
+                const rows = rowsContainer.querySelectorAll(".product-row");
                 if (rows.length <= 1) {
                     alert("At least one product is required.");
                     return;
                 }
-
                 e.target.closest("tr").remove();
-
                 updateIndexes();
                 updateSummary();
-
             }
-
         });
 
-
-        // UPDATE INPUT INDEXES
-
         function updateIndexes() {
-
-            const rows =
-                rowsContainer.querySelectorAll(".product-row");
-
+            const rows = rowsContainer.querySelectorAll(".product-row");
             rows.forEach((row, index) => {
-
-                row.querySelector(".batch-select")
-                    .name = `Items[${index}].BatchId`;
-
-                row.querySelector(".quantity-input")
-                    .name = `Items[${index}].Quantity`;
-
+                row.querySelector(".batch-select").name = `Items[${index}].BatchId`;
+                row.querySelector(".quantity-input").name = `Items[${index}].Quantity`;
             });
-
         }
 
-
-        // AVAILABLE STOCK
-
         rowsContainer.addEventListener("change", async function (e) {
-
             if (!e.target.classList.contains("batch-select")) {
                 return;
             }
-
             await loadAvailableStock(e.target.closest("tr"));
-
         });
 
-
         fromLocation.addEventListener("change", async function () {
-
-            const rows =
-                rowsContainer.querySelectorAll(".product-row");
-
+            const rows = rowsContainer.querySelectorAll(".product-row");
             for (const row of rows) {
                 await loadAvailableStock(row);
             }
-
         });
 
-
         async function loadAvailableStock(row) {
-
-            const batchSelect =
-                row.querySelector(".batch-select");
-
-            const stockLabel =
-                row.querySelector(".available-stock");
-
+            const batchSelect = row.querySelector(".batch-select");
+            const stockLabel = row.querySelector(".available-stock");
             const batchId = batchSelect.value;
             const locationId = fromLocation.value;
 
             stockLabel.textContent = "-";
+            stockLabel.className = "available-stock badge bg-secondary";
 
             if (!batchId || !locationId) {
                 return;
             }
 
             try {
-
                 const response = await fetch(
-                    `${availableStockUrl}?batchId=${batchId}&locationId=${locationId}`
+                    `${availableStockUrl}?batchId=${encodeURIComponent(batchId)}&locationId=${encodeURIComponent(locationId)}`
                 );
 
                 if (!response.ok) {
@@ -368,69 +267,60 @@
                 }
 
                 const data = await response.json();
+                const available = Number(data.available) || 0;
+                stockLabel.textContent = available.toFixed(2);
+                stockLabel.className = available > 0
+                    ? "available-stock badge bg-success"
+                    : "available-stock badge bg-danger";
 
-                stockLabel.textContent =
-                    Number(data.available).toFixed(2);
-
+                validateRowStock(row);
             }
             catch (error) {
-
                 stockLabel.textContent = "Error";
-
+                stockLabel.className = "available-stock badge bg-danger";
                 console.error(error);
-
             }
-
         }
 
+        function validateRowStock(row) {
+            const stockLabel = row.querySelector(".available-stock");
+            const qtyInput = row.querySelector(".quantity-input");
+            const available = Number(stockLabel.textContent);
+            const qty = Number(qtyInput.value) || 0;
 
-        // UPDATE SUMMARY
+            if (!isNaN(available) && qty > available) {
+                stockMessage.textContent = `Requested quantity (${qty.toFixed(2)}) exceeds available stock (${available.toFixed(2)}) in source location.`;
+            } else {
+                stockMessage.textContent = "";
+            }
+        }
 
         function updateSummary() {
-
-            const rows =
-                rowsContainer.querySelectorAll(".product-row");
-
+            const rows = rowsContainer.querySelectorAll(".product-row");
             let quantity = 0;
 
             rows.forEach(row => {
-
-                const input =
-                    row.querySelector(".quantity-input");
-
+                const input = row.querySelector(".quantity-input");
                 quantity += Number(input.value) || 0;
-
             });
 
             totalProducts.textContent = rows.length;
-
-            totalQuantity.textContent =
-                quantity.toFixed(2);
-
+            totalQuantity.textContent = quantity.toFixed(2);
         }
 
-
         rowsContainer.addEventListener("input", function (e) {
-
             if (e.target.classList.contains("quantity-input")) {
                 updateSummary();
+                validateRowStock(e.target.closest("tr"));
             }
-
         });
-
-
-        // INITIALIZE
 
         updateSummary();
 
-        rowsContainer.querySelectorAll(".product-row")
-            .forEach(row => {
-
-                if (row.querySelector(".batch-select").value) {
-                    loadAvailableStock(row);
-                }
-
-            });
-
+        rowsContainer.querySelectorAll(".product-row").forEach(row => {
+            if (row.querySelector(".batch-select").value) {
+                loadAvailableStock(row);
+            }
+        });
     </script>
 }

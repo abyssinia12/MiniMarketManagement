@@ -48,8 +48,8 @@ namespace MiniMarket.Controllers
         // GET: Sales/Create
         public IActionResult Create()
         {
-            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "Id");
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id");
+            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "Name");
+            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Username");
             return View();
         }
 
@@ -66,8 +66,8 @@ namespace MiniMarket.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "Id", sale.ProductId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id", sale.UserId);
+            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "Name", sale.ProductId);
+            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Username", sale.UserId);
             return View(sale);
         }
 
@@ -84,8 +84,8 @@ namespace MiniMarket.Controllers
             {
                 return NotFound();
             }
-            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "Id", sale.ProductId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id", sale.UserId);
+            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "Name", sale.ProductId);
+            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Username", sale.UserId);
             return View(sale);
         }
 
@@ -121,8 +121,8 @@ namespace MiniMarket.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "Id", sale.ProductId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id", sale.UserId);
+            ViewData["ProductId"] = new SelectList(_context.Products, "Id", "Name", sale.ProductId);
+            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Username", sale.UserId);
             return View(sale);
         }
 
