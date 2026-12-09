@@ -60,10 +60,19 @@ namespace MiniMarket.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,SaleId,UserId,ProductId,Quantity,UnitPrice,Subtotal,TotalAmount,PaymentMethod,PaymentStatus,SaleStatus,SaleDate,IsActive,IsDelete")] Sale sale)
         {
+
+            // 1. Generate SaleId automatically
+            sale.SaleId = "SALE-" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+
+            // 2. Remove validation errors for navigation properties
+            ModelState.Remove("SaleId");
+            ModelState.Remove("Product");
+            ModelState.Remove("User");
+
             if (ModelState.IsValid)
             {
                 // Generate unique SaleId
-                sale.SaleId = "SALE-" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                //sale.SaleId = "SALE-" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
 
                 _context.Add(sale);
                 await _context.SaveChangesAsync();
