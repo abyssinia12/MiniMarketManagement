@@ -1,4 +1,5 @@
-﻿@model MiniMarket.Models.Sale
+﻿@model MiniMarket.ViewModels.SaleCreateViewModel
+@* @model MiniMarket.ViewModels.StockTransferViewModel *@
 
 @{
     ViewData["Title"] = "Create";
@@ -44,7 +45,7 @@
                 <input asp-for="UnitPrice" class="form-control" />
                 <span asp-validation-for="UnitPrice" class="text-danger"></span>
             </div>
-            <div class="form-group">
+           @*  <div class="form-group">
                 <label asp-for="Subtotal" class="control-label"></label>
                 <input asp-for="Subtotal" class="form-control" />
                 <span asp-validation-for="Subtotal" class="text-danger"></span>
@@ -53,7 +54,7 @@
                 <label asp-for="TotalAmount" class="control-label"></label>
                 <input asp-for="TotalAmount" class="form-control" />
                 <span asp-validation-for="TotalAmount" class="text-danger"></span>
-            </div>
+            </div> *@
             <div class="form-group">
                 <label asp-for="PaymentMethod" class="control-label"></label>
                 <input asp-for="PaymentMethod" class="form-control" />
