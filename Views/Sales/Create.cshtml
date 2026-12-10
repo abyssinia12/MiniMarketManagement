@@ -1,81 +1,176 @@
-﻿@model MiniMarket.ViewModels.SaleCreateViewModel
-@* @model MiniMarket.ViewModels.StockTransferViewModel *@
+@model MiniMarket.ViewModels.SaleCreateViewModel
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Create Sale";
 }
 
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Create Sale</h3>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Sales</a>
+    </div>
 
-<h4>Sale</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            @* <div class="form-group">
-                <label asp-for="SaleId" class="control-label"></label>
-                <input asp-for="SaleId" class="form-control" />
-                <span asp-validation-for="SaleId" class="text-danger"></span>
-            </div> *@
-            <div class="form-group">
-                <label>Storage Location</label>
+    <form asp-action="Create" method="post" class="card shadow-sm col-md-8 col-lg-6">
+        <div class="card-body">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            }
+            else
+            {
+                <div asp-validation-summary="All" class="text-danger"></div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="LocationId" class="form-label fw-semibold">Storage Location</label>
                 <select asp-for="LocationId"
-                        class="form-control"
+                        id="LocationId"
+                        class="form-select"
                         asp-items="ViewBag.LocationId">
                     <option value="">-- Select Location --</option>
                 </select>
-                <span asp-validation-for="LocationId"
-                      class="text-danger"></span>
+                <span asp-validation-for="LocationId" class="text-danger small"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="UserId" class="control-label">User</label>
-                <select asp-for="UserId" class ="form-control" asp-items="ViewBag.UserId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="ProductId" class="control-label">Product</label>
-                <select asp-for="ProductId" class ="form-control" asp-items="ViewBag.ProductId"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="Quantity" class="control-label"></label>
-                <input asp-for="Quantity" class="form-control" />
-                <span asp-validation-for="Quantity" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="UnitPrice" class="control-label"></label>
-                <input asp-for="UnitPrice" class="form-control" />
-                <span asp-validation-for="UnitPrice" class="text-danger"></span>
-            </div>
-           @*  <div class="form-group">
-                <label asp-for="Subtotal" class="control-label"></label>
-                <input asp-for="Subtotal" class="form-control" />
-                <span asp-validation-for="Subtotal" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="TotalAmount" class="control-label"></label>
-                <input asp-for="TotalAmount" class="form-control" />
-                <span asp-validation-for="TotalAmount" class="text-danger"></span>
-            </div> *@
-            <div class="form-group">
-                <label asp-for="PaymentMethod" class="control-label"></label>
-                <input asp-for="PaymentMethod" class="form-control" />
-                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="SaleStatus" class="control-label"></label>
-                <input asp-for="SaleStatus" class="form-control" />
-                <span asp-validation-for="SaleStatus" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
+            <div class="mb-3">
+                <label asp-for="UserId" class="form-label fw-semibold">User</label>
+                <select asp-for="UserId" class="form-select" asp-items="ViewBag.UserId">
+                    <option value="">-- Select User --</option>
+                </select>
+                <span asp-validation-for="UserId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ProductId" class="form-label fw-semibold">Product</label>
+                <select asp-for="ProductId"
+                        id="ProductId"
+                        class="form-select"
+                        asp-items="ViewBag.ProductId">
+                    <option value="">-- Select Product --</option>
+                </select>
+                <span asp-validation-for="ProductId" class="text-danger small"></span>
+                <div class="mt-1 small">
+                    Available Stock:
+                    <span id="availableStockBadge" class="badge bg-secondary">-</span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Quantity" class="form-label fw-semibold"></label>
+                    <input asp-for="Quantity"
+                           id="Quantity"
+                           type="number"
+                           step="0.01"
+                           min="0.01"
+                           class="form-control" />
+                    <span asp-validation-for="Quantity" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="UnitPrice" class="form-label fw-semibold">Unit Price</label>
+                    <input asp-for="UnitPrice"
+                           id="UnitPrice"
+                           type="number"
+                           step="0.01"
+                           min="0.01"
+                           class="form-control" />
+                    <span asp-validation-for="UnitPrice" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3 p-2 bg-light rounded d-flex justify-content-between">
+                <span class="fw-semibold">Total Amount:</span>
+                <span id="totalPreview" class="fw-bold">0.00</span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label asp-for="PaymentMethod" class="form-label fw-semibold">Payment Method</label>
+                    <select asp-for="PaymentMethod" class="form-select">
+                        <option value="Cash">Cash</option>
+                        <option value="Card">Card</option>
+                        <option value="Mobile Transfer">Mobile Transfer</option>
+                    </select>
+                    <span asp-validation-for="PaymentMethod" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="PaymentStatus" class="form-label fw-semibold">Payment Status</label>
+                    <select asp-for="PaymentStatus" class="form-select">
+                        <option value="Paid">Paid</option>
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Partial">Partial</option>
+                    </select>
+                    <span asp-validation-for="PaymentStatus" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="SaleStatus" class="form-label fw-semibold">Sale Status</label>
+                    <select asp-for="SaleStatus" class="form-select">
+                        <option value="Completed">Completed</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+                    <span asp-validation-for="SaleStatus" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a asp-action="Index" class="btn btn-light border">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4">Create Sale</button>
+            </div>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        const locationSelect = document.getElementById("LocationId");
+        const productSelect = document.getElementById("ProductId");
+        const qtyInput = document.getElementById("Quantity");
+        const priceInput = document.getElementById("UnitPrice");
+        const totalPreview = document.getElementById("totalPreview");
+        const stockBadge = document.getElementById("availableStockBadge");
+        const stockUrl = '@Url.Action("GetAvailableStock", "Sales")';
+
+        function updateTotal() {
+            const qty = Number(qtyInput.value) || 0;
+            const price = Number(priceInput.value) || 0;
+            totalPreview.textContent = (qty * price).toFixed(2);
+        }
+
+        async function loadStock() {
+            const locationId = locationSelect.value;
+            const productId = productSelect.value;
+
+            stockBadge.textContent = "-";
+            stockBadge.className = "badge bg-secondary";
+
+            if (!locationId || !productId) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`${stockUrl}?productId=${encodeURIComponent(productId)}&locationId=${encodeURIComponent(locationId)}`);
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                const available = Number(data.available) || 0;
+                stockBadge.textContent = available.toFixed(2);
+                stockBadge.className = available > 0 ? "badge bg-success" : "badge bg-danger";
+            } catch {
+                stockBadge.textContent = "Error";
+                stockBadge.className = "badge bg-danger";
+            }
+        }
+
+        locationSelect.addEventListener("change", loadStock);
+        productSelect.addEventListener("change", loadStock);
+        qtyInput.addEventListener("input", updateTotal);
+        priceInput.addEventListener("input", updateTotal);
+
+        updateTotal();
+        loadStock();
+    </script>
 }

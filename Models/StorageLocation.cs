@@ -95,4 +95,9 @@ public partial class StorageLocation
     [InverseProperty(nameof(StockTransfer.ToLocation))]
     public virtual ICollection<StockTransfer> StockTransferToLocations { get; set; }
         = new List<StockTransfer>();
+
+    // Sales
+    [InverseProperty(nameof(Sale.Location))]
+    public virtual ICollection<Sale> Sales { get; set; }
+        = new List<Sale>();
 }

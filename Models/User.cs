@@ -50,6 +50,7 @@ public partial class User
     [InverseProperty("User")]
     public virtual ICollection<Sale> Sales { get; set; } = new List<Sale>();
 
+
     [InverseProperty("User")]
     public virtual ICollection<StockTransfer> StockTransfers { get; set; } = new List<StockTransfer>();
 

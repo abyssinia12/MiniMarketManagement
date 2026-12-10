@@ -1,91 +1,106 @@
-﻿@model MiniMarket.Models.Sale
+@model MiniMarket.Models.Sale
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Sale";
 }
 
-
-<h4>Sale</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="SaleId" class="control-label"></label>
-                <input asp-for="SaleId" class="form-control" />
-                <span asp-validation-for="SaleId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="UserId" class="control-label"></label>
-                <select asp-for="UserId" class="form-control" asp-items="ViewBag.UserId"></select>
-                <span asp-validation-for="UserId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ProductId" class="control-label"></label>
-                <select asp-for="ProductId" class="form-control" asp-items="ViewBag.ProductId"></select>
-                <span asp-validation-for="ProductId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Quantity" class="control-label"></label>
-                <input asp-for="Quantity" class="form-control" />
-                <span asp-validation-for="Quantity" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="UnitPrice" class="control-label"></label>
-                <input asp-for="UnitPrice" class="form-control" />
-                <span asp-validation-for="UnitPrice" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Subtotal" class="control-label"></label>
-                <input asp-for="Subtotal" class="form-control" />
-                <span asp-validation-for="Subtotal" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="TotalAmount" class="control-label"></label>
-                <input asp-for="TotalAmount" class="form-control" />
-                <span asp-validation-for="TotalAmount" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PaymentMethod" class="control-label"></label>
-                <input asp-for="PaymentMethod" class="form-control" />
-                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PaymentStatus" class="control-label"></label>
-                <input asp-for="PaymentStatus" class="form-control" />
-                <span asp-validation-for="PaymentStatus" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="SaleStatus" class="control-label"></label>
-                <input asp-for="SaleStatus" class="form-control" />
-                <span asp-validation-for="SaleStatus" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="SaleDate" class="control-label"></label>
-                <input asp-for="SaleDate" class="form-control" />
-                <span asp-validation-for="SaleDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="IsActive" class="control-label"></label>
-                <input asp-for="IsActive" class="form-control" />
-                <span asp-validation-for="IsActive" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="IsDelete" class="control-label"></label>
-                <input asp-for="IsDelete" class="form-control" />
-                <span asp-validation-for="IsDelete" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Edit Sale</h3>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Sales</a>
     </div>
-</div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
+    <form asp-action="Edit" method="post" class="card shadow-sm col-md-8 col-lg-6">
+        <div class="card-body">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            }
+            else
+            {
+                <div asp-validation-summary="All" class="text-danger"></div>
+            }
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="SaleId" class="form-label fw-semibold">Sale ID</label>
+                <input asp-for="SaleId" class="form-control bg-light" readonly />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LocationId" class="form-label fw-semibold">Storage Location</label>
+                <select asp-for="LocationId" class="form-select" asp-items="ViewBag.LocationId">
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="LocationId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UserId" class="form-label fw-semibold">User</label>
+                <select asp-for="UserId" class="form-select" asp-items="ViewBag.UserId"></select>
+                <span asp-validation-for="UserId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ProductId" class="form-label fw-semibold">Product</label>
+                <select asp-for="ProductId" class="form-select" asp-items="ViewBag.ProductId"></select>
+                <span asp-validation-for="ProductId" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Quantity" class="form-label fw-semibold"></label>
+                    <input asp-for="Quantity" type="number" step="0.01" min="0.01" class="form-control" />
+                    <span asp-validation-for="Quantity" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="UnitPrice" class="form-label fw-semibold">Unit Price</label>
+                    <input asp-for="UnitPrice" type="number" step="0.01" min="0.01" class="form-control" />
+                    <span asp-validation-for="UnitPrice" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label asp-for="PaymentMethod" class="form-label fw-semibold">Payment Method</label>
+                    <input asp-for="PaymentMethod" class="form-control" />
+                    <span asp-validation-for="PaymentMethod" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="PaymentStatus" class="form-label fw-semibold">Payment Status</label>
+                    <select asp-for="PaymentStatus" class="form-select">
+                        <option value="Paid">Paid</option>
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Partial">Partial</option>
+                    </select>
+                    <span asp-validation-for="PaymentStatus" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="SaleStatus" class="form-label fw-semibold">Sale Status</label>
+                    <input asp-for="SaleStatus" class="form-control" />
+                    <span asp-validation-for="SaleStatus" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SaleDate" class="form-label fw-semibold">Sale Date</label>
+                <input asp-for="SaleDate" class="form-control" />
+                <span asp-validation-for="SaleDate" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="IsActive" value="true" @(Model.IsActive != false ? "checked" : "") id="IsActiveCheck" />
+                <input type="hidden" name="IsActive" value="false" />
+                <label class="form-check-label" for="IsActiveCheck">Active</label>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a asp-action="Index" class="btn btn-light border">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+            </div>
+        </div>
+    </form>
 </div>
 
 @section Scripts {

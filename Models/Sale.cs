@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -20,6 +20,10 @@ public partial class Sale
 
     [Column("User_id")]
     public int UserId { get; set; }
+
+    //new
+    [Column("Location_id")]
+    public int? LocationId { get; set; }
 
     [Column("Product_id")]
     public int ProductId { get; set; }
@@ -68,4 +72,10 @@ public partial class Sale
     [ForeignKey("UserId")]
     [InverseProperty("Sales")]
     public virtual User User { get; set; } = null!;
+
+    [ForeignKey(nameof(LocationId))]
+    [InverseProperty(nameof(StorageLocation.Sales))]
+    public virtual StorageLocation? Location { get; set; }
+
+
 }

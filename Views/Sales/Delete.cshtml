@@ -1,96 +1,58 @@
-﻿@model MiniMarket.Models.Sale
+@model MiniMarket.Models.Sale
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Delete Sale";
 }
 
-<div>
-    <h4>Sale</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SaleId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SaleId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Quantity)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Quantity)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.UnitPrice)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.UnitPrice)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Subtotal)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Subtotal)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TotalAmount)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TotalAmount)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PaymentMethod)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PaymentMethod)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PaymentStatus)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PaymentStatus)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SaleStatus)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SaleStatus)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SaleDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SaleDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsActive)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsActive)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsDelete)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsDelete)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Product)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Product.Id)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.User)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.User.Id)
-        </dd>
-    </dl>
-    
-    <form asp-action="Delete">
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0 text-danger">Delete Sale</h3>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Sales</a>
+    </div>
+
+    <div class="alert alert-warning">
+        Are you sure you want to delete sale <strong>@Model.SaleId</strong>? Any deducted stock allocated to this sale will be restored.
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3 text-muted">Sale ID</dt>
+                <dd class="col-sm-9 fw-semibold">@Model.SaleId</dd>
+
+                <dt class="col-sm-3 text-muted">Product</dt>
+                <dd class="col-sm-9">@(Model.Product?.Name ?? "-")</dd>
+
+                <dt class="col-sm-3 text-muted">Storage Location</dt>
+                <dd class="col-sm-9">@(Model.Location?.Name ?? "-")</dd>
+
+                <dt class="col-sm-3 text-muted">User</dt>
+                <dd class="col-sm-9">@(Model.User?.Username ?? "-")</dd>
+
+                <dt class="col-sm-3 text-muted">Quantity</dt>
+                <dd class="col-sm-9">@Model.Quantity.ToString("0.00")</dd>
+
+                <dt class="col-sm-3 text-muted">Unit Price</dt>
+                <dd class="col-sm-9">@Model.UnitPrice.ToString("0.00")</dd>
+
+                <dt class="col-sm-3 text-muted">Total Amount</dt>
+                <dd class="col-sm-9 fw-bold">@Model.TotalAmount.ToString("0.00")</dd>
+
+                <dt class="col-sm-3 text-muted">Payment Method</dt>
+                <dd class="col-sm-9">@(Model.PaymentMethod ?? "-")</dd>
+
+                <dt class="col-sm-3 text-muted">Payment Status</dt>
+                <dd class="col-sm-9">@(Model.PaymentStatus ?? "-")</dd>
+
+                <dt class="col-sm-3 text-muted">Sale Date</dt>
+                <dd class="col-sm-9">@(Model.SaleDate?.ToString("yyyy-MM-dd HH:mm") ?? "-")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
         <input type="hidden" asp-for="Id" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a asp-action="Index" class="btn btn-light border">Cancel</a>
     </form>
 </div>

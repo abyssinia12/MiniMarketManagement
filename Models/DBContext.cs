@@ -1,4 +1,4 @@
-﻿//using System;
+//using System;
 //using System.Collections.Generic;
 //using Microsoft.EntityFrameworkCore;
 
@@ -463,6 +463,12 @@ public partial class DBContext : DbContext
                 .WithMany(p => p.Sales)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK__sales__User_id__1AD3FDA4");
+
+            entity.HasOne(d => d.Location)
+                .WithMany(p => p.Sales)
+                .HasForeignKey(d => d.LocationId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Sales_StorageLocations");
         });
 
         // Sale Item Allocation
