@@ -1,113 +1,95 @@
 @model MiniMarket.Models.Sale
 
 @{
-    ViewData["Title"] = "Sale Details";
-    var allocations = Model.SaleItemAllocations?.Where(a => a.IsDelete != true).ToList() ?? new List<MiniMarket.Models.SaleItemAllocation>();
+    ViewData["Title"] = "Details";
 }
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Sale Details (@Model.SaleId)</h3>
-        <div class="d-flex gap-2">
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Edit</a>
-            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Sales</a>
-        </div>
-    </div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-light fw-semibold">Sale Information</div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <div class="text-muted small">Sale ID</div>
-                    <div class="fw-semibold">@Model.SaleId</div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-muted small">Product</div>
-                    <div class="fw-semibold">@(Model.Product?.Name ?? "-")</div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-muted small">Storage Location</div>
-                    <div class="fw-semibold">@(Model.Location?.Name ?? "-")</div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-muted small">User</div>
-                    <div class="fw-semibold">@(Model.User?.Username ?? "-")</div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-muted small">Sale Date</div>
-                    <div class="fw-semibold">@(Model.SaleDate?.ToString("yyyy-MM-dd HH:mm") ?? "-")</div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-muted small">Status</div>
-                    <div>
-                        @if (Model.IsActive != false && Model.IsDelete != true)
-                        {
-                            <span class="badge bg-success">Active</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-secondary">Inactive</span>
-                        }
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="text-muted small">Quantity</div>
-                    <div class="fw-semibold">@Model.Quantity.ToString("0.00")</div>
-                </div>
-                <div class="col-md-3">
-                    <div class="text-muted small">Unit Price</div>
-                    <div class="fw-semibold">@Model.UnitPrice.ToString("0.00")</div>
-                </div>
-                <div class="col-md-3">
-                    <div class="text-muted small">Subtotal</div>
-                    <div class="fw-semibold">@Model.Subtotal.ToString("0.00")</div>
-                </div>
-                <div class="col-md-3">
-                    <div class="text-muted small">Total Amount</div>
-                    <div class="fw-bold">@Model.TotalAmount.ToString("0.00")</div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-muted small">Payment Method</div>
-                    <div class="fw-semibold">@(Model.PaymentMethod ?? "-")</div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-muted small">Payment Status</div>
-                    <div class="fw-semibold">@(Model.PaymentStatus ?? "-")</div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-muted small">Sale Status</div>
-                    <div class="fw-semibold">@(Model.SaleStatus ?? "-")</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    @if (allocations.Any())
-    {
-        <div class="card shadow-sm">
-            <div class="card-header bg-light fw-semibold">Batch Stock Allocations</div>
-            <div class="table-responsive">
-                <table class="table table-bordered align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Batch Number</th>
-                            <th>Location</th>
-                            <th class="text-end">Allocated Quantity</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var alloc in allocations)
-                        {
-                            <tr>
-                                <td>@(alloc.Batch?.BatchNumber ?? "-")</td>
-                                <td>@(alloc.Location?.Name ?? "-")</td>
-                                <td class="text-end">@alloc.Quantity.ToString("0.00")</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    }
+<div>
+    <h4>Sale</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.SaleId)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.SaleId)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Quantity)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Quantity)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.UnitPrice)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.UnitPrice)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Subtotal)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Subtotal)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.TotalAmount)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.TotalAmount)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.PaymentMethod)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.PaymentMethod)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.PaymentStatus)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.PaymentStatus)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.SaleStatus)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.SaleStatus)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.SaleDate)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.SaleDate)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.IsActive)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.IsActive)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.IsDelete)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.IsDelete)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Product)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Product.Id)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.User)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.User.Id)
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
 </div>

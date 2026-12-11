@@ -113,7 +113,7 @@ namespace MiniMarket.Controllers
                 {
                     await dbTransaction.RollbackAsync();
                     ModelState.AddModelError(
-                        nameof(model.Quantity),
+                        string.Empty,
                         $"Insufficient stock at selected location. Available: {available:0.00}, Requested: {model.Quantity:0.00}.");
                     LoadDropdowns(model.LocationId, model.UserId, model.ProductId);
                     return View(model);
@@ -160,7 +160,7 @@ namespace MiniMarket.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("Id,SaleId,UserId,LocationId,ProductId,Quantity,UnitPrice,PaymentMethod,PaymentStatus,SaleStatus,SaleDate,IsActive")] Sale sale)
+            [Bind("Id,SaleId,UserId,LocationId,ProductId,Quantity,UnitPrice,Subtotal,TotalAmount,PaymentMethod,PaymentStatus,SaleStatus,SaleDate,IsActive,IsDelete")] Sale sale)
         {
             if (id != sale.Id)
             {
@@ -252,6 +252,7 @@ namespace MiniMarket.Controllers
                 existingSale.SaleStatus = sale.SaleStatus;
                 existingSale.SaleDate = sale.SaleDate ?? existingSale.SaleDate ?? DateTime.Now;
                 existingSale.IsActive = sale.IsActive ?? true;
+                existingSale.IsDelete = sale.IsDelete ?? false;
 
                 await _context.SaveChangesAsync();
                 await dbTransaction.CommitAsync();
