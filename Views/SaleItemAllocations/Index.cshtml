@@ -12,13 +12,10 @@
     <thead>
         <tr>
             <th>
+                @Html.DisplayNameFor(model => model.Sale)
+            </th>
+            <th>
                 @Html.DisplayNameFor(model => model.Quantity)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IsActive)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IsDelete)
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Batch)
@@ -27,32 +24,51 @@
                 @Html.DisplayNameFor(model => model.Location)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Sale)
+                @Html.DisplayNameFor(model => model.Sale.Product)
             </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Sale.User)
+            </th>
+            
+            <th>
+                @Html.DisplayNameFor(model => model.IsActive)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsDelete)
+            </th>
+           
             <th></th>
         </tr>
     </thead>
     <tbody>
 @foreach (var item in Model) {
         <tr>
+           <td>
+                @Html.DisplayFor(modelItem => item.Sale.SaleId)
+           </td>
             <td>
                 @Html.DisplayFor(modelItem => item.Quantity)
             </td>
+             <td>
+                @Html.DisplayFor(modelItem => item.Batch.BatchNumber)
+             </td>
+             <td>
+                @Html.DisplayFor(modelItem => item.Location.Name)
+             </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Sale.Product.Name)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Sale.User.Username)
+                </td>
+           
             <td>
                 @Html.DisplayFor(modelItem => item.IsActive)
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.IsDelete)
             </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Batch.Id)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Location.Id)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Sale.Id)
-            </td>
+            
             <td>
                 <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
                 <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
