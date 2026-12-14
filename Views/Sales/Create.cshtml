@@ -50,11 +50,7 @@
                 <input asp-for="Subtotal" class="form-control" />
                 <span asp-validation-for="Subtotal" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="TotalAmount" class="control-label"></label>
-                <input asp-for="TotalAmount" class="form-control" />
-                <span asp-validation-for="TotalAmount" class="text-danger"></span>
-            </div> *@
+            *@
             <div class="form-group">
                 <label asp-for="PaymentMethod" class="control-label"></label>
                 <input asp-for="PaymentMethod" class="form-control" />
@@ -64,6 +60,11 @@
                 <label asp-for="SaleStatus" class="control-label"></label>
                 <input asp-for="SaleStatus" class="form-control" />
                 <span asp-validation-for="SaleStatus" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PaymentStatus" class="control-label"></label>
+                <input asp-for="PaymentStatus" class="form-control" />
+                <span asp-validation-for="PaymentStatus" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />

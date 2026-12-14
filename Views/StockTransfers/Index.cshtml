@@ -8,7 +8,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h3 class="mb-0">Stock Transfers</h3>
-            <p class="text-muted small mb-0">Stock transfer headers and transferred product items</p>
+           
         </div>
         <a asp-action="Create" class="btn btn-primary">
             + New Stock Transfer
@@ -48,7 +48,7 @@
                                 .ToList();
 
                             <tr>
-                                <td class="fw-semibold">#@item.Id</td>
+                                <td class="fw-semibold">@item.Id</td>
                                 <td>@item.FromLocation?.Name</td>
                                 <td>@item.ToLocation?.Name</td>
                                 <td>
